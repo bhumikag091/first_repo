@@ -1,60 +1,325 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Panda Adventure — Classic & Ninja</title>
-<script src="https://cdn.tailwindcss.com"></script>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
 <style>
-*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#101827;color:white;font-family:Nunito,sans-serif;user-select:none;touch-action:manipulation}
-.font-fredoka{font-family:'Fredoka One',cursive}#game-canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-.overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:16px;background:#000b;backdrop-filter:blur(5px)}
-.panel{width:min(100%,480px);max-height:94vh;overflow:auto;padding:24px;border:4px solid var(--accent,#d97706);border-radius:18px;background:linear-gradient(135deg,#253047f5,#111827f5);box-shadow:0 12px 30px #0009;text-align:center}
-.classic{--accent:#f59e0b;--button:#d97706;--glow:#fcd34d}.ninja{--accent:#4895ef;--button:#b5179e;--glow:#67e8f9}
-.game-button{border:3px solid var(--accent);border-radius:13px;padding:13px 16px;font-family:'Fredoka One',cursive;font-size:20px;background:linear-gradient(#f59e0b,#d97706);color:#211307;box-shadow:0 4px 0 #78350f;transition:transform .1s}
-.game-button:active{transform:translateY(3px);box-shadow:none}.mode-button{flex:1;min-width:120px;padding:16px 10px;border-radius:14px;border:3px solid #f59e0b;background:#713f12;color:#fff7ed;font-family:'Fredoka One',cursive;font-size:21px}
-.mode-button.ninja-choice{border-color:#4895ef;background:#1e3a5f;color:#cffafe}.mode-button.selected{outline:3px solid white;outline-offset:2px;filter:brightness(1.25)}
-.hud{position:fixed;z-index:5;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.hudbox{padding:8px 12px;background:#111827d9;border:2px solid var(--accent,#f59e0b);border-radius:12px;box-shadow:0 4px 12px #0005}.hud-bottom{position:fixed;z-index:5;left:12px;right:12px;bottom:12px;display:flex;justify-content:space-between;align-items:end;pointer-events:none}.controls{padding:9px 12px;border-radius:12px;background:#111827d9;border:1px solid var(--accent,#f59e0b);font-size:12px;color:#fff;max-width:75%}
-.touch-controls{display:flex;gap:6px;pointer-events:auto}.touch-controls button{width:43px;height:43px;border-radius:50%;border:2px solid var(--accent,#f59e0b);background:#111827e8;color:white;font-size:18px;font-weight:bold}
-.hidden{display:none!important}.glow{text-shadow:0 0 10px var(--glow,#fcd34d),2px 2px 4px #000}
-@media(max-width:640px){.panel{padding:18px}.hudbox{padding:6px 8px;font-size:12px}.brand{font-size:14px}.controls{display:none}.touch-controls button{width:39px;height:39px}.hud-bottom{bottom:8px}}
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  overflow: hidden;
+  background: #101827;
+  color: white;
+  font-family: Nunito, sans-serif;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.font-fredoka { font-family: 'Fredoka One', cursive; }
+.hidden { display: none !important; }
+.glow { text-shadow: 0 0 10px #fcd34d, 2px 2px 4px #000; }
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: #000b;
+  backdrop-filter: blur(5px);
+}
+
+.panel {
+  width: min(100%, 480px);
+  max-height: 94vh;
+  overflow: auto;
+  padding: 24px;
+  border: 4px solid var(--accent, #d97706);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #253047f5, #111827f5);
+  box-shadow: 0 12px 30px #0009;
+  text-align: center;
+}
+
+.game-button {
+  border: 3px solid var(--accent, #f59e0b);
+  border-radius: 13px;
+  padding: 13px 16px;
+  font-family: 'Fredoka One', cursive;
+  font-size: 20px;
+  background: linear-gradient(#f59e0b, #d97706);
+  color: #211307;
+  box-shadow: 0 4px 0 #78350f;
+  transition: transform .1s;
+}
+
+.game-button:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+
+.mode-button {
+  flex: 1;
+  min-width: 120px;
+  padding: 16px 10px;
+  border: 3px solid #f59e0b;
+  border-radius: 14px;
+  background: #713f12;
+  color: #fff7ed;
+  font-family: 'Fredoka One', cursive;
+  font-size: 21px;
+}
+
+.mode-button.ninja-choice {
+  border-color: #4895ef;
+  background: #1e3a5f;
+  color: #cffafe;
+}
+
+.mode-button.selected {
+  outline: 3px solid white;
+  outline-offset: 2px;
+  filter: brightness(1.25);
+}
+
+/* Corrected character dropdown */
+#character-choice {
+  display: block;
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  min-height: 54px;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border: 2px solid #f59e0b;
+  border-radius: 14px;
+  background: #0f172a !important;
+  color: #ffffff !important;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: left;
+  opacity: 1;
+  cursor: pointer;
+  pointer-events: auto;
+  appearance: auto;
+  -webkit-appearance: menulist;
+  color-scheme: dark;
+  outline: none;
+}
+
+#character-choice option {
+  background: #0f172a !important;
+  color: #ffffff !important;
+  font-family: 'Nunito', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+#character-choice:focus {
+  border-color: #fcd34d;
+  box-shadow: 0 0 0 3px #f59e0b44;
+}
+
+#player-name {
+  display: block;
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px;
+  border: 2px solid #d97706;
+  border-radius: 12px;
+  background: #0f172a;
+  color: #ffffff;
+  font-family: 'Nunito', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+  outline: none;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#player-name:focus {
+  border-color: #fcd34d;
+  box-shadow: 0 0 0 3px #f59e0b44;
+}
+
+#player-name::placeholder { color: #cbd5e1; }
+
+.hud {
+  position: fixed;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+  left: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.hudbox {
+  padding: 8px 12px;
+  border: 2px solid var(--accent, #f59e0b);
+  border-radius: 12px;
+  background: #111827d9;
+  box-shadow: 0 4px 12px #0005;
+}
+
+.hud-bottom {
+  position: fixed;
+  z-index: 5;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.controls {
+  max-width: 75%;
+  padding: 9px 12px;
+  border: 1px solid var(--accent, #f59e0b);
+  border-radius: 12px;
+  background: #111827d9;
+  color: #fff;
+  font-size: 12px;
+}
+
+.touch-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.touch-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  padding: 0;
+  border: 2px solid var(--accent, #f59e0b);
+  border-radius: 50%;
+  background: #111827e8;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+@media (max-width: 640px) {
+  .panel { padding: 18px; }
+  .hudbox { padding: 6px 8px; font-size: 12px; }
+  .brand { font-size: 14px; }
+  .controls { display: none; }
+  .touch-controls button { width: 39px; height: 39px; }
+  .hud-bottom { bottom: 8px; }
+}
 </style>
 </head>
+
 <body>
 <canvas id="game-canvas"></canvas>
 
-<!-- Main menu and mode selection -->
+<!-- Main menu -->
 <div id="menu" class="overlay">
  <div class="panel" style="--accent:#f59e0b">
   <div class="text-5xl mb-2">🐼 🥷</div>
   <h1 class="font-fredoka text-3xl sm:text-4xl text-amber-300 glow">PANDA ADVENTURE</h1>
   <p class="text-amber-100 text-sm mt-2 mb-5">Choose your adventure mode</p>
-  <label class="block text-left text-amber-200 text-xs font-black mb-1">PLAYER NAME</label>
-  <input id="player-name" maxlength="12" value="PandaExplorer" class="w-full p-3 rounded-xl bg-slate-950 border-2 border-amber-700 text-center font-bold mb-5 outline-none">
+
+  <label for="player-name" class="block text-left text-amber-200 text-xs font-black mb-1">PLAYER NAME</label>
+  <input id="player-name" maxlength="12" value="PandaExplorer"
+   class="w-full p-3 rounded-xl bg-slate-950 border-2 border-amber-700 text-center font-bold mb-5 outline-none">
+
+  <label for="character-choice" class="block text-left text-amber-200 text-xs font-black mb-1">CHOOSE YOUR CHARACTER</label>
+  <select id="character-choice" aria-label="Choose your character">
+   <option value="panda">🐼 Classic Panda — FREE</option>
+   <option value="redpanda">🦊 Red Panda — 500 Coins</option>
+   <option value="golden">🌟 Golden Panda — 1,500 Coins</option>
+   <option value="arctic">❄️ Arctic Panda — 3,000 Coins</option>
+  </select>
+
+  <p class="text-amber-200 text-sm mb-2">
+   💎 Rare treasure chests give 5 coins + 500 score.
+   High-score gifts: 1,000 = +100 coins, 2,500 = +250, 5,000 = +500!
+  </p>
+
+  <p class="text-amber-200 text-sm mb-5">
+   🪙 Your coins: <b id="wallet-coins">0</b><br>
+   <span id="character-status" class="text-xs text-cyan-200">Classic Panda is free.</span>
+  </p>
+
   <div class="flex gap-3 mb-5">
    <button id="classic-choice" class="mode-button selected">🐼 CLASSIC</button>
    <button id="ninja-choice" class="mode-button ninja-choice">🥷 NINJA</button>
   </div>
+
   <div id="mode-description" class="rounded-xl p-3 mb-5 bg-black/30 text-sm text-amber-100">
-   Collect 6 fruits and coins, dodge logs and rocks, slide under fences, and reach the cozy mountain hut.
+   Collect fruits and coins, dodge obstacles, and reach the mountain hut.
   </div>
+
   <button id="start-button" class="game-button w-full">START CLASSIC RUN ▶</button>
-  <div class="mt-4 flex justify-between text-sm text-amber-200"><span>🏆 Best score</span><b id="best-score">0</b></div>
-  <button id="scores-button" class="mt-3 text-sm underline text-cyan-200">View leaderboard</button>
+
+  <div class="mt-4 flex justify-between text-sm text-amber-200">
+   <span>🏆 Best score</span><b id="best-score">0</b>
+  </div>
+
+  <div class="mt-3 flex items-center justify-center gap-4 flex-wrap">
+   <button id="scores-button" class="text-sm underline text-cyan-200">View leaderboard</button>
+   <button id="clear-scores" class="text-sm underline text-rose-300">Clear leaderboard</button>
+   <button id="music-toggle" class="text-sm underline text-emerald-200">♫ Music: ON</button>
+  </div>
+
   <div id="leaderboard" class="hidden mt-3 text-left bg-black/30 rounded-lg p-3 text-sm"></div>
  </div>
 </div>
 
-<!-- In-game HUD -->
+<!-- Game HUD -->
 <div id="hud" class="hud hidden">
  <div class="flex flex-col gap-1">
-  <div class="hudbox brand font-fredoka text-amber-300 glow"><span id="hud-avatar">🐼</span> <span id="hud-title">CLASSIC RUN</span></div>
-  <div class="hudbox text-sm"><span id="hearts">❤️ ❤️ ❤️</span> &nbsp; SCORE <b id="score" class="text-amber-300">0000</b></div>
+  <div class="hudbox brand font-fredoka text-amber-300 glow">
+   <span id="hud-avatar">🐼</span>
+   <span id="hud-title">CLASSIC RUN</span>
+   <button id="hud-music" title="Toggle music" style="margin-left:8px;pointer-events:auto">♫</button>
+  </div>
+  <div class="hudbox text-sm">
+   <div class="mb-1">👤 <b id="hud-player-name" class="text-amber-200">PandaExplorer</b></div>
+   <span id="hearts">❤️ ❤️ ❤️</span>
+   &nbsp; SCORE <b id="score" class="text-amber-300">0000</b>
+  </div>
  </div>
+
  <div class="flex flex-col items-end gap-1">
   <div class="hudbox">🪙 <b id="coins">0</b></div>
   <div class="hudbox" id="fruit-box">🍎 <b id="fruits">0/6</b></div>
@@ -63,7 +328,7 @@
 </div>
 
 <div id="bottom-hud" class="hud-bottom hidden">
- <div class="controls">← / → lane &nbsp; • &nbsp; SPACE jump / double jump &nbsp; • &nbsp; ↓ slide &nbsp; • &nbsp; F throw shuriken &nbsp; • &nbsp; P pause</div>
+ <div class="controls">← / → lane • SPACE jump / double jump • ↓ slide • F throw shuriken • P pause</div>
  <div class="touch-controls">
   <button id="left" aria-label="Move left">←</button>
   <button id="jump" aria-label="Jump">↑</button>
@@ -73,26 +338,34 @@
  </div>
 </div>
 
+<!-- Pause menu -->
 <div id="pause-screen" class="overlay hidden">
- <div class="panel"><h2 class="font-fredoka text-3xl text-cyan-200 mb-5">GAME PAUSED</h2>
+ <div class="panel">
+  <h2 class="font-fredoka text-3xl text-cyan-200 mb-5">GAME PAUSED</h2>
   <button id="resume" class="game-button w-full mb-3">RESUME</button>
   <button id="restart" class="w-full p-3 rounded-xl bg-slate-700 border border-cyan-400 font-bold mb-3">RESTART RUN</button>
   <button id="main-menu" class="w-full p-3 rounded-xl bg-red-950 border border-red-500 font-bold">MAIN MENU</button>
  </div>
 </div>
 
+<!-- End screen -->
 <div id="end-screen" class="overlay hidden">
  <div class="panel">
   <div id="end-emoji" class="text-5xl mb-2">🏆</div>
   <h2 id="end-title" class="font-fredoka text-3xl text-amber-300 glow mb-2">RUN COMPLETE!</h2>
   <p id="end-message" class="text-sm text-slate-200 mb-5"></p>
+
   <div class="bg-black/30 rounded-xl p-4 space-y-2 text-left">
-   <div class="flex justify-between"><span>Coins</span><b id="end-coins">0</b></div>
-   <div class="flex justify-between" id="end-fruit-row"><span>Fruits</span><b id="end-fruits">0/6</b></div>
-   <div class="flex justify-between" id="end-enemy-row"><span>Enemies defeated</span><b id="end-enemies">0</b></div>
+   <div class="flex justify-between"><span>Coins collected</span><b id="end-coins">0</b></div>
+   <div class="flex justify-between"><span>💎 Treasures</span><b id="end-treasures">0</b></div>
+   <div class="flex justify-between"><span>🎁 High-score gift</span><b id="end-gift">Keep running!</b></div>
+   <div class="flex justify-between"><span>✨ Bonus coins</span><b id="end-bonus">0</b></div>
+   <div id="end-fruit-row" class="flex justify-between"><span>Fruits</span><b id="end-fruits">0/6</b></div>
+   <div id="end-enemy-row" class="flex justify-between"><span>Enemies defeated</span><b id="end-enemies">0</b></div>
    <hr class="border-slate-600">
    <div class="flex justify-between text-amber-300 font-fredoka text-xl"><span>SCORE</span><b id="end-score">0</b></div>
   </div>
+
   <div class="flex gap-3 mt-5">
    <button id="end-menu" class="flex-1 p-3 rounded-xl bg-slate-700 border border-slate-400 font-bold">MENU</button>
    <button id="play-again" class="game-button flex-1">PLAY AGAIN</button>
@@ -103,404 +376,1241 @@
 <script>
 (() => {
 'use strict';
+
 const $ = id => document.getElementById(id);
 const canvas = $('game-canvas');
+
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87ceeb);
 scene.fog = new THREE.FogExp2(0x87ceeb, 0.012);
-const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 1200);
+
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 1200);
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true});
+
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
 scene.add(new THREE.HemisphereLight(0xe8f6ff, 0x31401e, 1.1));
+
 const sun = new THREE.DirectionalLight(0xfff1d0, 1.3);
 sun.position.set(15,35,15);
 sun.castShadow = true;
 sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
-const LANES = [-2.2,0,2.2], CLASSIC_DISTANCE=350, NINJA_DISTANCE=700;
-let mode='classic', playing=false, paused=false, player=null, wolf=null, hut=null;
-let lane=1,targetX=0, distance=0, score=0, lives=3, coinCount=0, fruitCount=0, enemiesDefeated=0;
-let speed=14, jumpY=0, velocityY=0, jumpCount=0, sliding=false, slideTimer=0, invulnerable=0;
-let collectibles=[], obstacles=[], enemies=[], shurikens=[], decorations=[];
+const LANES = [-2.2, 0, 2.2];
+const CLASSIC_DISTANCE = 350;
+const NINJA_DISTANCE = 700;
+
+let mode = 'classic';
+let selectedCharacter = 'panda';
+let playing = false;
+let paused = false;
+let player = null;
+let wolf = null;
+let hut = null;
+let maxLives = 3;
+
+let lane = 1;
+let targetX = 0;
+let distance = 0;
+let score = 0;
+let lives = 3;
+let coinCount = 0;
+let treasureCount = 0;
+let fruitCount = 0;
+let enemiesDefeated = 0;
+
+let speed = 14;
+let jumpY = 0;
+let velocityY = 0;
+let jumpCount = 0;
+let sliding = false;
+let slideTimer = 0;
+let invulnerable = 0;
+
+let collectibles = [];
+let obstacles = [];
+let enemies = [];
+let shurikens = [];
+let decorations = [];
+
 const clock = new THREE.Clock();
-let lastHud=0, lastHit=0;
-let audioCtx=null;
-const savedScores = (()=>{try{return JSON.parse(localStorage.getItem('pandaAdventureScores')||'[]')}catch(e){return []}})();
 
-function tone(freq=500,duration=.12,type='sine',volume=.08){
- if(!audioCtx)return;
- try{
-  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-  o.type=type;o.frequency.value=freq;
-  g.gain.setValueAtTime(volume,audioCtx.currentTime);
-  g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
-  o.connect(g);g.connect(audioCtx.destination);
-  o.start();o.stop(audioCtx.currentTime+duration)
- }catch(e){}
-}
-function sound(kind){
- if(kind==='coin'){tone(880,.1);setTimeout(()=>tone(1320,.12),55)}
- else if(kind==='jump')tone(450,.15,'sine',.12);
- else if(kind==='double')tone(720,.15,'triangle',.14);
- else if(kind==='hit')tone(110,.25,'square',.12);
- else if(kind==='attack')tone(900,.07,'sawtooth',.12);
- else if(kind==='fruit'){tone(523,.1);setTimeout(()=>tone(659,.1),70);setTimeout(()=>tone(784,.12),140)}
-}
-function mat(color,extra={}){return new THREE.MeshStandardMaterial({color,roughness:.75,...extra})}
-function addMesh(parent,geo,material,x=0,y=0,z=0){
- const m=new THREE.Mesh(geo,material);
- m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m
+let lastHud = 0;
+let audioCtx = null;
+let musicEnabled = true;
+let musicTimer = null;
+let musicStep = 0;
+let musicToken = 0;
+let musicNodes = [];
+
+const musicNotes = {
+ classic:[392,494,587,494,440,523,659,523,392,494,587,659,523,494,440,330],
+ ninja:[220,261.63,311.13,261.63,196,233.08,293.66,233.08,220,261.63,329.63,311.13,233.08,196,220,164.81]
+};
+
+const savedScores = (() => {
+ try {
+  const data = JSON.parse(localStorage.getItem('pandaAdventureScores') || '[]');
+  return Array.isArray(data)
+   ? data.filter(s => s && typeof s.name === 'string' && Number.isFinite(Number(s.score)))
+      .map(s => ({
+       name:s.name.slice(0,12),
+       score:Math.max(0,Math.floor(Number(s.score))),
+       mode:s.mode === 'ninja' ? 'ninja' : 'classic'
+      }))
+      .sort((a,b) => b.score-a.score).slice(0,10)
+   : [];
+ } catch(e) {
+  return [];
+ }
+})();
+
+// Character shop: wallet and unlocks are stored separately from leaderboard scores.
+const CHARACTER_PRICES = Object.freeze({panda:0, redpanda:500, golden:1500, arctic:3000});
+let walletCoins = 0;
+let unlockedCharacters = ['panda'];
+
+try {
+ walletCoins = Math.max(0, Math.floor(Number(localStorage.getItem('pandaWalletCoins')) || 0));
+ const storedUnlocks = JSON.parse(localStorage.getItem('pandaUnlockedCharacters') || '["panda"]');
+ if (Array.isArray(storedUnlocks)) {
+  unlockedCharacters = [...new Set(['panda', ...storedUnlocks.filter(c => Object.prototype.hasOwnProperty.call(CHARACTER_PRICES,c))])];
+ }
+} catch (e) {}
+
+function characterLabel(character) {
+ return ({
+  panda:'🐼 Classic Panda',
+  redpanda:'🦊 Red Panda',
+  golden:'🌟 Golden Panda',
+  arctic:'❄️ Arctic Panda'
+ })[character] || '🐼 Classic Panda';
 }
 
-function makePanda(ninja=false){
- const g=new THREE.Group(),white=mat(0xf8f8f3),black=mat(0x171717),red=mat(0xd62839),cloth=mat(ninja?0x161b2e:0x8b4513);
- let body=addMesh(g,new THREE.SphereGeometry(.48,16,16),ninja?cloth:white,0,.62,0);
+function saveCharacterData() {
+ try {
+  localStorage.setItem('pandaWalletCoins', String(walletCoins));
+  localStorage.setItem('pandaUnlockedCharacters', JSON.stringify(unlockedCharacters));
+ } catch (e) {
+  console.warn('Character progress could not be saved.', e);
+ }
+}
+
+function refreshCharacterShop() {
+ const select = $('character-choice');
+ if (!select) return;
+
+ const current = unlockedCharacters.includes(selectedCharacter) ? selectedCharacter : 'panda';
+
+ for (const option of select.options) {
+  const price = CHARACTER_PRICES[option.value];
+  const unlocked = unlockedCharacters.includes(option.value);
+
+  option.textContent = unlocked
+   ? `${characterLabel(option.value)} — UNLOCKED`
+   : `${characterLabel(option.value)} — ${price.toLocaleString()} Coins`;
+ }
+
+ if (!unlockedCharacters.includes(select.value)) select.value = current;
+
+ $('wallet-coins').textContent = walletCoins.toLocaleString();
+ $('character-status').textContent = unlockedCharacters.includes(select.value)
+  ? `${characterLabel(select.value)} selected. Ready to play!`
+  : `Locked: ${CHARACTER_PRICES[select.value].toLocaleString()} coins required.`;
+}
+
+function selectOrBuyCharacter(character) {
+ if (!Object.prototype.hasOwnProperty.call(CHARACTER_PRICES, character)) return false;
+
+ if (unlockedCharacters.includes(character)) {
+  selectedCharacter = character;
+  refreshCharacterShop();
+  return true;
+ }
+
+ const price = CHARACTER_PRICES[character];
+
+ if (walletCoins < price) {
+  alert(`Not enough coins to unlock ${characterLabel(character)}.\nPrice: ${price.toLocaleString()} coins\nYour wallet: ${walletCoins.toLocaleString()} coins.`);
+  $('character-choice').value = selectedCharacter;
+  refreshCharacterShop();
+  return false;
+ }
+
+ if (!confirm(`Unlock ${characterLabel(character)} for ${price.toLocaleString()} coins?\nYour wallet: ${walletCoins.toLocaleString()} coins`)) {
+  $('character-choice').value = selectedCharacter;
+  refreshCharacterShop();
+  return false;
+ }
+
+ walletCoins -= price;
+ unlockedCharacters.push(character);
+ selectedCharacter = character;
+ saveCharacterData();
+ refreshCharacterShop();
+ alert(`${characterLabel(character)} unlocked successfully!`);
+ return true;
+}
+function tone(freq=500, duration=.12, type='sine', volume=.08) {
+ if (!audioCtx) return;
+ try {
+  const o = audioCtx.createOscillator();
+  const g = audioCtx.createGain();
+  o.type = type;
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(volume, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, audioCtx.currentTime + duration);
+  o.connect(g);
+  g.connect(audioCtx.destination);
+  o.start();
+  o.stop(audioCtx.currentTime + duration);
+ } catch(e) {}
+}
+
+function sound(kind) {
+ if (kind === 'coin') {
+  tone(880,.1);
+  setTimeout(() => tone(1320,.12),55);
+ } else if (kind === 'jump') {
+  tone(450,.15,'sine',.12);
+ } else if (kind === 'double') {
+  tone(720,.15,'triangle',.14);
+ } else if (kind === 'hit') {
+  tone(110,.25,'square',.12);
+ } else if (kind === 'attack') {
+  tone(900,.07,'sawtooth',.12);
+ } else if (kind === 'fruit') {
+  tone(523,.1);
+  setTimeout(() => tone(659,.1),70);
+  setTimeout(() => tone(784,.12),140);
+ }
+}
+
+function stopMusic() {
+ musicToken++;
+ if (musicTimer !== null) {
+  clearTimeout(musicTimer);
+  musicTimer = null;
+ }
+ musicNodes.forEach(n => {
+  try { n.stop(); } catch(e) {}
+ });
+ musicNodes = [];
+}
+
+function startMusic() {
+ stopMusic();
+ if (!musicEnabled || !playing || paused || !audioCtx) return;
+
+ const token = musicToken;
+ musicStep = 0;
+
+ const playStep = () => {
+  if (token !== musicToken || !musicEnabled || !playing || paused || !audioCtx) return;
+
+  const notes = musicNotes[mode];
+  const freq = notes[musicStep % notes.length];
+
+  try {
+   const osc = audioCtx.createOscillator();
+   const gain = audioCtx.createGain();
+
+   osc.type = mode === 'classic' ? 'sine' : 'triangle';
+   osc.frequency.setValueAtTime(freq,audioCtx.currentTime);
+   gain.gain.setValueAtTime(.0001,audioCtx.currentTime);
+   gain.gain.linearRampToValueAtTime(mode === 'classic' ? .035 : .025,audioCtx.currentTime+.025);
+   gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.24);
+
+   osc.connect(gain);
+   gain.connect(audioCtx.destination);
+   osc.start();
+   osc.stop(audioCtx.currentTime+.25);
+
+   musicNodes.push(osc);
+   if (musicNodes.length > 12) musicNodes.splice(0,musicNodes.length-12);
+  } catch(e) {}
+
+  musicStep++;
+  musicTimer = setTimeout(playStep,mode === 'classic' ? 300 : 230);
+ };
+
+ playStep();
+}
+
+function syncMusicButtons() {
+ $('music-toggle').textContent = musicEnabled ? '♫ Music: ON' : '♫ Music: OFF';
+ $('music-toggle').setAttribute('aria-pressed',String(musicEnabled));
+ $('hud-music').textContent = musicEnabled ? '♫' : '🔇';
+ $('hud-music').title = musicEnabled ? 'Turn music off' : 'Turn music on';
+}
+
+function toggleMusic() {
+ musicEnabled = !musicEnabled;
+ if (musicEnabled && playing && !paused) startMusic();
+ else stopMusic();
+ syncMusicButtons();
+}
+
+function mat(color, extra={}) {
+ return new THREE.MeshStandardMaterial({color,roughness:.75,...extra});
+}
+
+function addMesh(parent, geo, material, x=0, y=0, z=0) {
+ const m = new THREE.Mesh(geo,material);
+ m.position.set(x,y,z);
+ m.castShadow = true;
+ m.receiveShadow = true;
+ parent.add(m);
+ return m;
+}
+
+/* Panda character */
+function makePanda(ninja=false) {
+ const g = new THREE.Group();
+ const black = mat(0x171717);
+ const red = mat(0xd62839);
+
+ const characterStyles = {
+  panda:    {fur:0xf8f8f3, accent:0x8b4513, ear:0x171717, eye:0x171717, icon:'🐼'},
+  redpanda: {fur:0xc96b32, accent:0x5b2b19, ear:0x5b2b19, eye:0x25150f, icon:'🦊'},
+  golden:   {fur:0xf4c542, accent:0x9a6500, ear:0x704214, eye:0x302010, icon:'🌟'},
+  arctic:   {fur:0xcceeff, accent:0x397b9b, ear:0x4b7184, eye:0x203846, icon:'❄️'}
+ };
+
+ const style = characterStyles[selectedCharacter] || characterStyles.panda;
+ const fur = mat(style.fur);
+ const earMat = mat(style.ear);
+ const eyeMat = mat(style.eye);
+ const cloth = mat(ninja ? 0x161b2e : style.accent);
+
+ const body = addMesh(g,new THREE.SphereGeometry(.48,16,16),ninja ? cloth : fur,0,.62,0);
  body.scale.set(1,1.15,.9);
- addMesh(g,new THREE.SphereGeometry(.41,16,16),ninja?cloth:white,0,1.27,.05);
- for(const x of [-.3,.3])addMesh(g,new THREE.SphereGeometry(.12,12,12),black,x,1.56,.05);
- for(const x of [-.15,.15]){
-  let p=addMesh(g,new THREE.SphereGeometry(.105,12,12),black,x,1.3,.39);
-  p.scale.set(1,1.3,.5)
+ addMesh(g,new THREE.SphereGeometry(.41,16,16),ninja ? cloth : fur,0,1.27,.05);
+
+ for (const x of [-.3,.3]) {
+  addMesh(g,new THREE.SphereGeometry(.12,12,12),earMat,x,1.56,.05);
  }
+
+ for (const x of [-.15,.15]) {
+  const patch = addMesh(g,new THREE.SphereGeometry(.105,12,12),eyeMat,x,1.3,.39);
+  patch.scale.set(1,1.3,.5);
+ }
+
  addMesh(g,new THREE.SphereGeometry(.055,10,10),black,0,1.2,.44);
- if(ninja){
-  const band=addMesh(g,new THREE.CylinderGeometry(.43,.43,.09,16),red,0,1.42,.04);
-  band.rotation.z=.02;
+
+ if (ninja) {
+  const bandColor = selectedCharacter === 'arctic' ? 0x61d4ff :
+                    (selectedCharacter === 'golden' ? 0xffd166 : red.color.getHex());
+
+  const band = addMesh(g,new THREE.CylinderGeometry(.43,.43,.09,16),mat(bandColor),0,1.42,.04);
+  band.rotation.z = .02;
+
   addMesh(g,new THREE.BoxGeometry(.45,.48,.22),black,0,.68,-.32);
-  const sword=addMesh(g,new THREE.BoxGeometry(.055,.75,.04),mat(0xbde0fe,{metalness:.8}),.35,.85,-.2);
-  sword.rotation.z=-.5;
- }else addMesh(g,new THREE.BoxGeometry(.42,.48,.25),cloth,0,.7,-.34);
- const legMat=black;
- for(const x of [-.23,.23]){
-  let leg=addMesh(g,new THREE.CylinderGeometry(.11,.09,.36,8),legMat,x,.2,0);
-  leg.name=x<0?'legL':'legR'
+
+  const sword = addMesh(g,new THREE.BoxGeometry(.055,.75,.04),mat(0xbde0fe,{metalness:.8}),.35,.85,-.2);
+  sword.rotation.z = -.5;
+ } else {
+  addMesh(g,new THREE.BoxGeometry(.42,.48,.25),cloth,0,.7,-.34);
  }
+
+ for (const x of [-.23,.23]) {
+  const leg = addMesh(g,new THREE.CylinderGeometry(.11,.09,.36,8),black,x,.2,0);
+  leg.name = x < 0 ? 'legL' : 'legR';
+ }
+
+ if (ninja) g.rotation.y = Math.PI;
+
  return g;
 }
 
-function makeWolf(){
- const g=new THREE.Group(),fur=mat(0x50545b),dark=mat(0x252830);
+function makeWolf() {
+ const g = new THREE.Group();
+ const fur = mat(0x50545b);
+ const dark = mat(0x252830);
+
  addMesh(g,new THREE.BoxGeometry(.65,.58,1.1),fur,0,.58,0);
  addMesh(g,new THREE.BoxGeometry(.48,.43,.48),fur,0,.88,.57);
  addMesh(g,new THREE.BoxGeometry(.28,.18,.3),dark,0,.78,.9);
- for(const x of [-.17,.17])addMesh(g,new THREE.ConeGeometry(.1,.25,4),dark,x,1.18,.55);
- for(const x of [-.2,.2])for(const z of [-.35,.35])addMesh(g,new THREE.CylinderGeometry(.07,.06,.4,7),dark,x,.22,z);
+
+ for (const x of [-.17,.17]) {
+  addMesh(g,new THREE.ConeGeometry(.1,.25,4),dark,x,1.18,.55);
+ }
+
+ for (const x of [-.2,.2]) {
+  for (const z of [-.35,.35]) {
+   addMesh(g,new THREE.CylinderGeometry(.07,.06,.4,7),dark,x,.22,z);
+  }
+ }
  return g;
 }
-function makeEnemy(){
- const g=new THREE.Group(),dark=mat(0x17172c),eye=mat(0xff2d75,{emissive:0x990033});
+
+function makeEnemy() {
+ const g = new THREE.Group();
+ const dark = mat(0x17172c);
+ const eye = mat(0xff2d75,{emissive:0x990033});
+
  addMesh(g,new THREE.CylinderGeometry(.3,.34,.9,12),dark,0,.5,0);
  addMesh(g,new THREE.SphereGeometry(.32,12,12),dark,0,1.12,0);
- for(const x of [-.1,.1])addMesh(g,new THREE.BoxGeometry(.075,.04,.025),eye,x,1.15,.3);
- return g;
-}
-function makeCoin(){
- let g=new THREE.Group();
- let c=addMesh(g,new THREE.CylinderGeometry(.28,.28,.075,16),mat(0xffd000,{metalness:.8,roughness:.2}));
- c.rotation.x=Math.PI/2;
- return g;
-}
-function makeFruit(type){
- let color=({apple:0xef4444,banana:0xfacc15,berry:0x9333ea,mango:0xf97316})[type];
- let geo=type==='banana'?new THREE.CylinderGeometry(.1,.14,.55,8):new THREE.SphereGeometry(.29,12,12);
- let m=addMesh(new THREE.Group(),geo,mat(color),0,0,0);
- if(type==='banana')m.rotation.z=.7;
- return m.parent;
-}
-function makeObstacle(type){
- const g=new THREE.Group(),wood=mat(mode==='ninja'?0x5b21b6:0x6b3d1f),danger=mat(0xe63946,{metalness:.3});
- if(type==='log'){
-  let m=addMesh(g,new THREE.CylinderGeometry(.28,.28,2,12),wood,0,.27,0);
-  m.rotation.z=Math.PI/2;g.userData.action='jump'
- }else if(type==='fence'||type==='barrier'){
-  let m=mat(mode==='ninja'?0x3a0ca3:0x6b3d1f);
-  addMesh(g,new THREE.BoxGeometry(2,.25,.16),m,0,1.45,0);
-  addMesh(g,new THREE.BoxGeometry(.16,1.6,.16),m,-.9,.8,0);
-  addMesh(g,new THREE.BoxGeometry(.16,1.6,.16),m,.9,.8,0);
-  g.userData.action='slide'
- }else{
-  for(let x=-.65;x<=.66;x+=.43)addMesh(g,new THREE.ConeGeometry(.16,.72,4),danger,x,.36,0);
-  g.userData.action='jump'
- }
- g.userData.kind=type;return g;
-}
-function makeShuriken(){
- const g=new THREE.Group(),silver=mat(0x9bdcff,{metalness:.9,roughness:.15});
- for(let i=0;i<4;i++){
-  let b=addMesh(g,new THREE.ConeGeometry(.12,.38,3),silver,Math.cos(i*Math.PI/2)*.13,Math.sin(i*Math.PI/2)*.13,0);
-  b.rotation.z=i*Math.PI/2
- }
- return g;
-}
-function makeHut(){
- const g=new THREE.Group();
- addMesh(g,new THREE.BoxGeometry(5,3.3,4),mat(0x70421e),0,1.65,0);
- let roof=addMesh(g,new THREE.ConeGeometry(4.2,2.5,4),mat(0x8b1e1e),0,4.4,0);
- roof.rotation.y=Math.PI/4;
- addMesh(g,new THREE.BoxGeometry(1,2,.1),mat(0x2d160a),0,1,2.05);
- return g;
-}
-function clearGroupObjects(arr){arr.forEach(o=>scene.remove(o.mesh||o));arr.length=0}
 
-function buildWorld(){
- clearGroupObjects(collectibles);clearGroupObjects(obstacles);clearGroupObjects(enemies);clearGroupObjects(shurikens);clearGroupObjects(decorations);
- if(wolf){scene.remove(wolf);wolf=null}
- if(hut){scene.remove(hut);hut=null}
- const length=mode==='classic'?CLASSIC_DISTANCE:NINJA_DISTANCE;
- scene.background=new THREE.Color(mode==='classic'?0x87ceeb:0x0b132b);
- scene.fog=new THREE.FogExp2(mode==='classic'?0x87ceeb:0x0b132b,mode==='classic'?.012:.009);
- const ground=addMesh(scene,new THREE.PlaneGeometry(8,length+40),mat(mode==='classic'?0x986438:0x202b48),0,-.25,length/2-10);
- ground.rotation.x=-Math.PI/2;decorations.push(ground);
- const fenceMat=mat(mode==='classic'?0x5c2f0d:0x304a72);
- for(let z=-8;z<length+10;z+=6){
-  for(const x of [-3.8,3.8]){
-   let p=addMesh(scene,new THREE.CylinderGeometry(.07,.07,.8,8),fenceMat,x,.4,z);
-   decorations.push(p)
+ for (const x of [-.1,.1]) {
+  addMesh(g,new THREE.BoxGeometry(.075,.04,.025),eye,x,1.15,.3);
+ }
+ return g;
+}
+
+function makeCoin() {
+ const g = new THREE.Group();
+ const c = addMesh(
+  g,new THREE.CylinderGeometry(.28,.28,.075,16),
+  mat(0xffd000,{metalness:.8,roughness:.2})
+ );
+ c.rotation.x = Math.PI/2;
+ return g;
+}
+
+function makeTreasure() {
+ const g = new THREE.Group();
+ const wood = mat(0x8b4513,{roughness:.55});
+ const gold = mat(0xffd700,{metalness:.75,roughness:.22});
+ const dark = mat(0x4b260b,{roughness:.6});
+
+ addMesh(g,new THREE.BoxGeometry(.62,.42,.48),wood,0,.28,0);
+ addMesh(g,new THREE.BoxGeometry(.68,.12,.52),gold,0,.53,0);
+ addMesh(g,new THREE.BoxGeometry(.12,.5,.54),gold,0,.31,0);
+ addMesh(g,new THREE.BoxGeometry(.2,.15,.07),gold,0,.34,.28);
+ addMesh(g,new THREE.BoxGeometry(.07,.12,.025),dark,0,.33,.325);
+
+ return g;
+}
+
+function makeFruit(type) {
+ const colors = {
+  apple:0xef4444,
+  banana:0xfacc15,
+  berry:0x9333ea,
+  mango:0xf97316
+ };
+
+ const geo = type === 'banana'
+  ? new THREE.CylinderGeometry(.1,.14,.55,8)
+  : new THREE.SphereGeometry(.29,12,12);
+
+ const group = new THREE.Group();
+ const fruit = addMesh(group,geo,mat(colors[type]),0,0,0);
+
+ if (type === 'banana') fruit.rotation.z = .7;
+
+ return group;
+}
+
+function makeObstacle(type) {
+ const g = new THREE.Group();
+ const wood = mat(mode === 'ninja' ? 0x5b21b6 : 0x6b3d1f);
+ const danger = mat(0xe63946,{metalness:.3});
+
+ if (type === 'log') {
+  const m = addMesh(g,new THREE.CylinderGeometry(.28,.28,2,12),wood,0,.27,0);
+  m.rotation.z = Math.PI/2;
+  g.userData.action = 'jump';
+ } else if (type === 'fence' || type === 'barrier') {
+  const fenceMat = mat(mode === 'ninja' ? 0x3a0ca3 : 0x6b3d1f);
+
+  addMesh(g,new THREE.BoxGeometry(2,.25,.16),fenceMat,0,1.45,0);
+  addMesh(g,new THREE.BoxGeometry(.16,1.6,.16),fenceMat,-.9,.8,0);
+  addMesh(g,new THREE.BoxGeometry(.16,1.6,.16),fenceMat,.9,.8,0);
+
+  g.userData.action = 'slide';
+ } else {
+  for (let x=-.65; x<=.66; x+=.43) {
+   addMesh(g,new THREE.ConeGeometry(.16,.72,4),danger,x,.36,0);
+  }
+  g.userData.action = 'jump';
+ }
+
+ g.userData.kind = type;
+ return g;
+}
+
+function makeShuriken() {
+ const g = new THREE.Group();
+ const silver = mat(0x9bdcff,{metalness:.9,roughness:.15});
+
+ for (let i=0;i<4;i++) {
+  const blade = addMesh(
+   g,new THREE.ConeGeometry(.12,.38,3),silver,
+   Math.cos(i*Math.PI/2)*.13,
+   Math.sin(i*Math.PI/2)*.13,
+   0
+  );
+  blade.rotation.z = i*Math.PI/2;
+ }
+
+ return g;
+}
+
+function makeHut() {
+ const g = new THREE.Group();
+
+ addMesh(g,new THREE.BoxGeometry(5,3.3,4),mat(0x70421e),0,1.65,0);
+
+ const roof = addMesh(
+  g,new THREE.ConeGeometry(4.2,2.5,4),
+  mat(0x8b1e1e),0,4.4,0
+ );
+ roof.rotation.y = Math.PI/4;
+
+ addMesh(g,new THREE.BoxGeometry(1,2,.1),mat(0x2d160a),0,1,2.05);
+
+ return g;
+}
+
+function clearGroupObjects(arr) {
+ arr.forEach(o => scene.remove(o.mesh || o));
+ arr.length = 0;
+}
+
+/* Build the world for the selected mode */
+function buildWorld() {
+ clearGroupObjects(collectibles);
+ clearGroupObjects(obstacles);
+ clearGroupObjects(enemies);
+ clearGroupObjects(shurikens);
+ clearGroupObjects(decorations);
+
+ if (wolf) {
+  scene.remove(wolf);
+  wolf = null;
+ }
+ if (hut) {
+  scene.remove(hut);
+  hut = null;
+ }
+
+ const length = mode === 'classic' ? CLASSIC_DISTANCE : NINJA_DISTANCE;
+ const direction = mode === 'classic' ? 1 : -1;
+
+ scene.background = new THREE.Color(mode === 'classic' ? 0x87ceeb : 0x0b132b);
+ scene.fog = new THREE.FogExp2(
+  mode === 'classic' ? 0x87ceeb : 0x0b132b,
+  mode === 'classic' ? .012 : .009
+ );
+
+ const ground = addMesh(
+  scene,new THREE.PlaneGeometry(8,length+40),
+  mat(mode === 'classic' ? 0x986438 : 0x202b48),
+  0,-.25,direction*(length/2-10)
+ );
+ ground.rotation.x = -Math.PI/2;
+ decorations.push(ground);
+
+ const fenceMat = mat(mode === 'classic' ? 0x5c2f0d : 0x304a72);
+
+ for (let z=-8; z<length+10; z+=6) {
+  for (const x of [-3.8,3.8]) {
+   const post = addMesh(
+    scene,new THREE.CylinderGeometry(.07,.07,.8,8),
+    fenceMat,x,.4,direction*z
+   );
+   decorations.push(post);
   }
  }
- for(let z=0;z<length+15;z+=9)for(const x0 of [-7,7,-10,10]){
-  const t=new THREE.Group();
-  addMesh(t,new THREE.CylinderGeometry(.16,.25,1.5,7),mat(0x4b3020),0,.75,0);
-  addMesh(t,new THREE.ConeGeometry(1.35,3.3,6),mat(mode==='classic'?0x24532a:0x153b45),0,2.6,0);
-  t.position.set(x0+(Math.random()-.5),0,z);
-  scene.add(t);decorations.push(t);
+
+ for (let z=0; z<length+15; z+=9) {
+  for (const x0 of [-7,7,-10,10]) {
+   const tree = new THREE.Group();
+
+   addMesh(tree,new THREE.CylinderGeometry(.16,.25,1.5,7),mat(0x4b3020),0,.75,0);
+   addMesh(
+    tree,new THREE.ConeGeometry(1.35,3.3,6),
+    mat(mode === 'classic' ? 0x24532a : 0x153b45),
+    0,2.6,0
+   );
+
+   tree.position.set(x0+(Math.random()-.5),0,direction*z);
+   scene.add(tree);
+   decorations.push(tree);
+  }
  }
- hut=makeHut();hut.position.set(0,0,length+2);scene.add(hut);
- if(mode==='classic'){wolf=makeWolf();wolf.position.set(0,0,-3.5);scene.add(wolf)}
- const fruitTypes=['apple','banana','berry','mango'];
- for(let z=18;z<length-12;z+=mode==='classic'?11:14){
-  const laneIdx=Math.floor(Math.random()*3),x=LANES[laneIdx];
-  if(mode==='ninja'&&Math.random()>.58){
-   const e=makeEnemy();e.position.set(x,0,-z);scene.add(e);
-   enemies.push({mesh:e,lane:laneIdx,z:-z,hit:false});
-  }else if(Math.random()<(mode==='classic'?.43:.36)){
-   const type=mode==='classic'?(Math.random()<.42?'fence':Math.random()<.5?'log':'rock'):(Math.random()<.5?'barrier':Math.random()<.5?'log':'spikes');
-   const o=makeObstacle(type);o.position.set(x,0,mode==='classic'?z:-z);scene.add(o);
-   obstacles.push({mesh:o,lane:laneIdx,z:mode==='classic'?z:-z,type});
-  }else if(mode==='classic'&&Math.random()<.32){
-   const type=fruitTypes[Math.floor(Math.random()*fruitTypes.length)],m=makeFruit(type);
-   m.position.set(x,.75,z);scene.add(m);collectibles.push({mesh:m,lane:laneIdx,z,type:'fruit'});
-  }else{
-   const count=mode==='classic'?3:1;
-   for(let j=0;j<count;j++){
-    const m=makeCoin(),cz=mode==='classic'?z+j*1.3:-z-j*1.5;
-    m.position.set(x,.65,cz);scene.add(m);
-    collectibles.push({mesh:m,lane:laneIdx,z:cz,type:'coin'})
+
+ hut = makeHut();
+ hut.position.set(0,0,direction*(length+2));
+ scene.add(hut);
+
+ if (mode === 'classic') {
+  wolf = makeWolf();
+  wolf.position.set(0,0,-3.5);
+  scene.add(wolf);
+ }
+
+ const fruitTypes = ['apple','banana','berry','mango'];
+
+ for (let z=18; z<length-12; z+=mode === 'classic' ? 11 : 14) {
+  const laneIdx = Math.floor(Math.random()*3);
+  const x = LANES[laneIdx];
+
+  if (mode === 'ninja' && Math.random() > .58) {
+   const enemy = makeEnemy();
+   enemy.position.set(x,0,-z);
+   scene.add(enemy);
+   enemies.push({mesh:enemy,lane:laneIdx,z:-z,hit:false});
+  } else if (Math.random() < (mode === 'classic' ? .43 : .36)) {
+   const type = mode === 'classic'
+    ? (Math.random()<.42 ? 'fence' : Math.random()<.5 ? 'log' : 'rock')
+    : (Math.random()<.5 ? 'barrier' : Math.random()<.5 ? 'log' : 'spikes');
+
+   const obstacle = makeObstacle(type);
+   obstacle.position.set(x,0,mode === 'classic' ? z : -z);
+   scene.add(obstacle);
+   obstacles.push({
+    mesh:obstacle,
+    lane:laneIdx,
+    z:mode === 'classic' ? z : -z,
+    type
+   });
+  } else if (mode === 'classic' && Math.random() < .45) {
+   const type = fruitTypes[Math.floor(Math.random()*fruitTypes.length)];
+   const fruit = makeFruit(type);
+
+   fruit.position.set(x,.75,z);
+   scene.add(fruit);
+   collectibles.push({mesh:fruit,lane:laneIdx,z,type:'fruit'});
+  } else {
+   const count = mode === 'classic' ? 3 : 1;
+
+   for (let j=0; j<count; j++) {
+    const coinZ = mode === 'classic' ? z+j*1.3 : -z-j*1.5;
+
+    if (j === 0 && Math.random() < .075) {
+     const chest = makeTreasure();
+     chest.position.set(x,.05,coinZ);
+     scene.add(chest);
+     collectibles.push({mesh:chest,lane:laneIdx,z:coinZ,type:'treasure'});
+     continue;
+    }
+
+    const coin = makeCoin();
+    coin.position.set(x,.65,coinZ);
+    scene.add(coin);
+    collectibles.push({mesh:coin,lane:laneIdx,z:coinZ,type:'coin'});
    }
   }
  }
 }
-function resetRun(){
- lane=1;targetX=0;distance=0;score=0;lives=3;coinCount=0;fruitCount=0;enemiesDefeated=0;
- speed=mode==='classic'?14:16;jumpY=0;velocityY=0;jumpCount=0;sliding=false;slideTimer=0;invulnerable=0;
- if(player)scene.remove(player);
- player=makePanda(mode==='ninja');scene.add(player);
- buildWorld();player.position.set(0,0,0);
- camera.position.set(0,3.5,-6);camera.lookAt(0,1,5);
+function resetRun() {
+ lane = 1;
+ targetX = 0;
+ distance = 0;
+ score = 0;
+ maxLives = mode === 'classic' ? 3 : 2;
+ lives = maxLives;
+ coinCount = 0;
+ treasureCount = 0;
+ fruitCount = 0;
+ enemiesDefeated = 0;
+ speed = mode === 'classic' ? 14 : 16;
+ jumpY = 0;
+ velocityY = 0;
+ jumpCount = 0;
+ sliding = false;
+ slideTimer = 0;
+ invulnerable = 0;
+
+ if (player) scene.remove(player);
+
+ player = makePanda(mode === 'ninja');
+ scene.add(player);
+
+ buildWorld();
+ player.position.set(0,0,0);
+
+ camera.position.set(0,3.5,-6);
+ camera.lookAt(0,1,5);
+
  updateHUD();
 }
-function startRun(){
- try{
-  if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==='suspended')audioCtx.resume()
- }catch(e){}
- resetRun();playing=true;paused=false;
- $('menu').classList.add('hidden');$('pause-screen').classList.add('hidden');$('end-screen').classList.add('hidden');
- $('hud').classList.remove('hidden');$('bottom-hud').classList.remove('hidden');clock.start()
+
+function startRun() {
+ stopMusic();
+
+ try {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+ } catch(e) {}
+
+ resetRun();
+
+ playing = true;
+ paused = false;
+
+ $('menu').classList.add('hidden');
+ $('pause-screen').classList.add('hidden');
+ $('end-screen').classList.add('hidden');
+ $('hud').classList.remove('hidden');
+ $('bottom-hud').classList.remove('hidden');
+
+ clock.start();
+ startMusic();
 }
-function moveLane(d){if(!playing||paused)return;lane=Math.max(0,Math.min(2,lane+d));targetX=LANES[lane]}
-function jump(){
- if(!playing||paused||sliding)return;
- if(mode==='ninja'?jumpCount<2:jumpCount<1){
-  velocityY=mode==='ninja'?13:9;jumpCount++;
-  sound(jumpCount===2?'double':'jump')
+
+/* Screen-left and screen-right lane movement */
+function moveLane(d) {
+ if (!playing || paused || !player) return;
+
+ const screenStep = d < 0 ? -1 : 1;
+ const laneStep = mode === 'classic' ? -screenStep : screenStep;
+ const nextLane = Math.max(0,Math.min(LANES.length-1,lane+laneStep));
+
+ if (nextLane === lane) return;
+
+ lane = nextLane;
+ targetX = LANES[lane];
+ player.position.x = targetX;
+ player.rotation.z = 0;
+}
+
+function handleHorizontalKey(event) {
+ const code = event.code;
+
+ if (
+  code !== 'ArrowLeft' &&
+  code !== 'ArrowRight' &&
+  code !== 'KeyA' &&
+  code !== 'KeyD'
+ ) return;
+
+ event.preventDefault();
+
+ if (!playing || paused) return;
+
+ moveLane(
+  code === 'ArrowLeft' || code === 'KeyA' ? -1 : 1
+ );
+}
+
+function jump() {
+ if (!playing || paused || sliding) return;
+
+ if (mode === 'ninja' ? jumpCount < 2 : jumpCount < 1) {
+  velocityY = mode === 'ninja' ? 13 : 9;
+  jumpCount++;
+  sound(jumpCount === 2 ? 'double' : 'jump');
  }
 }
-function slide(){if(!playing||paused||jumpY>.05||sliding)return;sliding=true;slideTimer=.65}
-function attack(){
- if(mode!=='ninja'||!playing||paused||!player)return;
- let s=makeShuriken();s.position.set(player.position.x,player.position.y+.9,player.position.z-.6);
- scene.add(s);shurikens.push(s);sound('attack')
+
+function slide() {
+ if (!playing || paused || jumpY > .05 || sliding) return;
+
+ sliding = true;
+ slideTimer = .65;
 }
-function keydown(e){
- if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();
- if(e.code==='KeyP'||e.code==='Escape'){
-  if(playing){paused=!paused;$('pause-screen').classList.toggle('hidden',!paused);clock.getDelta()}
-  return
+
+function attack() {
+ if (mode !== 'ninja' || !playing || paused || !player) return;
+
+ const shuriken = makeShuriken();
+ shuriken.position.set(
+  player.position.x,
+  player.position.y+.9,
+  player.position.z-.6
+ );
+
+ scene.add(shuriken);
+ shurikens.push(shuriken);
+ sound('attack');
+}
+
+function keydown(e) {
+ if (['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code)) {
+  e.preventDefault();
  }
- if(!playing||paused)return;
- if(e.code==='ArrowLeft'||e.code==='KeyA')moveLane(-1);
- if(e.code==='ArrowRight'||e.code==='KeyD')moveLane(1);
- if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')jump();
- if(e.code==='ArrowDown'||e.code==='KeyS')slide();
- if(e.code==='KeyF'||e.code==='KeyX')attack()
+
+ if (e.code === 'KeyP' || e.code === 'Escape') {
+  if (playing) {
+   paused = !paused;
+   $('pause-screen').classList.toggle('hidden',!paused);
+
+   if (paused) {
+    clock.getDelta();
+    stopMusic();
+   } else {
+    clock.getDelta();
+    startMusic();
+   }
+  }
+  return;
+ }
+
+ if (!playing || paused) return;
+
+ if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') jump();
+ if (e.code === 'ArrowDown' || e.code === 'KeyS') slide();
+ if (e.code === 'KeyF' || e.code === 'KeyX') attack();
 }
+
 window.addEventListener('keydown',keydown);
+window.addEventListener('keydown',handleHorizontalKey,{capture:true});
 
-function updateHUD(){
- $('score').textContent=String(Math.floor(score)).padStart(4,'0');
- $('coins').textContent=coinCount;
- $('fruits').textContent=`${fruitCount}/6`;
- $('speed').textContent=Math.floor(speed);
- $('hearts').textContent='❤️'.repeat(lives)+'🤍'.repeat(3-lives);
- $('hud-avatar').textContent=mode==='classic'?'🐼':'🥷';
- $('hud-title').textContent=mode==='classic'?'CLASSIC RUN':'NINJA RUN';
- $('fruit-box').classList.toggle('hidden',mode==='ninja');
-}
-function finish(won){
- playing=false;paused=false;
- $('pause-screen').classList.add('hidden');$('hud').classList.add('hidden');$('bottom-hud').classList.add('hidden');
- const final=Math.floor(score+(won?500:0));
- const name=($('player-name').value.trim()||'Player').slice(0,12);
- savedScores.push({name,score:final,mode});
- savedScores.sort((a,b)=>b.score-a.score);savedScores.splice(10);
- try{localStorage.setItem('pandaAdventureScores',JSON.stringify(savedScores))}catch(e){}
- $('end-title').textContent=won?'LEVEL COMPLETE!':'GAME OVER';
- $('end-emoji').textContent=won?'🏆':'💫';
- $('end-message').textContent=won?
-  (mode==='classic'?'You reached the cozy mountain hut!':'You conquered the shadow mountain!'):
-  (mode==='classic'?'The wild wolf caught up with you. Try another run!':'You were caught in the shadow mountain. Try again!');
- $('end-coins').textContent=coinCount;
- $('end-fruits').textContent=`${fruitCount}/6`;
- $('end-score').textContent=final;
- $('end-fruit-row').classList.toggle('hidden',mode==='ninja');
- $('end-enemy-row').classList.toggle('hidden',mode==='classic');
- $('end-enemies').textContent=enemiesDefeated;
- $('end-screen').classList.remove('hidden');updateBest();
-}
-function updateBest(){
- const best=savedScores.reduce((m,s)=>Math.max(m,s.score),0);
- $('best-score').textContent=best;
-}
-function updateLeaderboard(){
- const list=$('leaderboard');
- list.innerHTML=savedScores.length?savedScores.map((s,i)=>
-  `<div class="flex justify-between border-b border-slate-700 py-1"><span>#${i+1} ${escapeHtml(s.name)} <small class="text-slate-400">(${s.mode})</small></span><b>${s.score}</b></div>`
- ).join(''):'<p>No runs recorded yet.</p>';
- list.classList.toggle('hidden');
-}
-function escapeHtml(s){
- return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-}
-
-function update(dt){
- if(!playing||paused||!player)return;
- const length=mode==='classic'?CLASSIC_DISTANCE:NINJA_DISTANCE;
- distance+=speed*dt;score+=dt*(mode==='classic'?10:20);
- player.position.z=mode==='classic'?distance:-distance;
- player.position.x+=(targetX-player.position.x)*Math.min(1,12*dt);
-
- if(jumpCount>0){
-  jumpY+=velocityY*dt;velocityY-=(mode==='ninja'?38:24)*dt;
-  if(jumpY<=0){jumpY=0;jumpCount=0;velocityY=0}
+window.addEventListener('blur',() => {
+ if (playing && !paused) {
+  paused = true;
+  $('pause-screen').classList.remove('hidden');
+  stopMusic();
  }
- player.position.y=jumpY+(sliding?0:Math.abs(Math.sin(distance*4))*.07);
- player.scale.set(1,sliding?.5:1,1);
- if(sliding){slideTimer-=dt;if(slideTimer<=0)sliding=false}
- player.rotation.z=(targetX-player.position.x)*.08;
- if(invulnerable>0)invulnerable-=dt;
+});
 
- if(wolf){
-  const wz=distance-(3.5+(3-lives)*.7);
-  wolf.position.z+=(wz-wolf.position.z)*.08;
-  wolf.position.x+=(player.position.x-wolf.position.x)*.1;
-  wolf.position.y=Math.abs(Math.sin(distance*4))*.08
+function updateHUD() {
+ const playerName = $('player-name').value.trim() || 'Player';
+ $('hud-player-name').textContent = playerName.slice(0, 12);
+ $('score').textContent = String(Math.floor(score)).padStart(4,'0');
+ $('coins').textContent = coinCount;
+ $('fruits').textContent = `${fruitCount}/6`;
+ $('speed').textContent = Math.floor(speed);
+ $('hearts').textContent =
+  '❤️'.repeat(lives) + '🤍'.repeat(Math.max(0,maxLives-lives));
+
+ const characterIcons = {panda:'🐼',redpanda:'🦊',golden:'🌟',arctic:'❄️'};
+ $('hud-avatar').textContent = mode === 'classic'
+  ? (characterIcons[selectedCharacter] || '🐼')
+  : '🥷';
+
+ $('hud-title').textContent = mode === 'classic' ? 'CLASSIC RUN' : 'NINJA RUN';
+ $('fruit-box').classList.toggle('hidden',mode === 'ninja');
+}
+
+function finish(won) {
+ playing = false;
+ paused = false;
+ stopMusic();
+
+ $('pause-screen').classList.add('hidden');
+ $('hud').classList.add('hidden');
+ $('bottom-hud').classList.add('hidden');
+
+ const finalScore = Math.floor(score + (won ? 500 : 0));
+
+ let gift = 'No gift this run — try for 1,000 points!';
+ let bonusCoins = 0;
+
+ if (finalScore >= 5000) {
+  gift = '🏆 Legendary Treasure Gift';
+  bonusCoins = 500;
+ } else if (finalScore >= 2500) {
+  gift = '🎁 Golden Gift Box';
+  bonusCoins = 250;
+ } else if (finalScore >= 1000) {
+  gift = '🌟 Silver Gift Pack';
+  bonusCoins = 100;
  }
 
- collectibles.forEach(c=>{
-  if(!c.mesh.visible)return;
-  c.mesh.rotation.y+=dt*2.5;
-  if(Math.abs(c.z-player.position.z)<.9&&c.lane===lane){
-   c.mesh.visible=false;
-   if(c.type==='coin'){coinCount++;score+=50;sound('coin')}
-   else{fruitCount++;score+=150;sound('fruit')}
-  }
+ // Save collected coins and the score reward to the persistent wallet.
+ walletCoins += coinCount + bonusCoins;
+ saveCharacterData();
+ refreshCharacterShop();
+
+ const name = ($('player-name').value.trim() || 'Player').slice(0,12);
+
+ savedScores.push({
+  name,
+  score:finalScore,
+  mode,
+  date:new Date().toISOString()
  });
- obstacles.forEach(o=>{
-  if(!o.mesh.visible)return;
-  if(Math.abs(o.z-player.position.z)<.72&&o.lane===lane){
-   let safe=o.mesh.userData.action==='jump'?jumpY>(mode==='ninja'?.62:.7):sliding;
-   if(!safe){o.mesh.visible=false;hitPlayer()}
+
+ savedScores.sort((a,b) => b.score-a.score);
+ savedScores.splice(10);
+
+ try {
+  localStorage.setItem('pandaAdventureScores',JSON.stringify(savedScores));
+ } catch(e) {}
+
+ $('end-title').textContent = won ? 'LEVEL COMPLETE!' : 'GAME OVER';
+ $('end-emoji').textContent = won ? '🏆' : '💫';
+
+ $('end-message').textContent = won
+  ? (mode === 'classic'
+     ? 'You reached the cozy mountain hut!'
+     : 'You conquered the shadow mountain!')
+  : (mode === 'classic'
+     ? 'The wild wolf caught up with you. Try another run!'
+     : 'You were caught in the shadow mountain. Try again!');
+
+ $('end-coins').textContent = coinCount;
+ $('end-treasures').textContent = treasureCount;
+ $('end-gift').textContent = gift;
+ $('end-bonus').textContent = `+${bonusCoins}`;
+ $('end-fruits').textContent = `${fruitCount}/6`;
+ $('end-score').textContent = finalScore.toLocaleString();
+
+ $('end-fruit-row').classList.toggle('hidden',mode === 'ninja');
+ $('end-enemy-row').classList.toggle('hidden',mode === 'classic');
+ $('end-enemies').textContent = enemiesDefeated;
+
+ $('end-screen').classList.remove('hidden');
+ updateBest();
+}
+
+function updateBest() {
+ const best = savedScores.reduce((m,s) => Math.max(m,Number(s.score)||0),0);
+ $('best-score').textContent = best.toLocaleString();
+}
+
+function updateLeaderboard() {
+ const list = $('leaderboard');
+
+ list.innerHTML = savedScores.length
+  ? savedScores.map((s,i) =>
+    `<div class="flex justify-between items-center border-b border-slate-700 py-1 gap-3">
+      <span>#${i+1} ${escapeHtml(s.name)}
+      <small class="text-slate-400">(${s.mode === 'ninja' ? 'Ninja' : 'Classic'})</small></span>
+      <b>${s.score.toLocaleString()}</b>
+     </div>`
+   ).join('')
+  : '<p>No runs recorded yet.</p>';
+
+ list.classList.remove('hidden');
+}
+
+function clearLeaderboard() {
+ if (!savedScores.length) {
+  updateLeaderboard();
+  return;
+ }
+
+ if (!confirm('Clear all saved leaderboard scores? This cannot be undone.')) return;
+
+ savedScores.length = 0;
+
+ try {
+  localStorage.removeItem('pandaAdventureScores');
+ } catch(e) {}
+
+ updateLeaderboard();
+ updateBest();
+}
+
+function escapeHtml(s) {
+ return String(s).replace(/[&<>"']/g,c => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ }[c]));
+}
+
+/* Main game loop */
+function update(dt) {
+ if (!playing || paused || !player) return;
+
+ const length = mode === 'classic' ? CLASSIC_DISTANCE : NINJA_DISTANCE;
+
+ distance += speed*dt;
+ score += dt*(mode === 'classic' ? 10 : 20);
+
+ player.position.z = mode === 'classic' ? distance : -distance;
+ player.position.x = targetX;
+
+ if (jumpCount > 0) {
+  jumpY += velocityY*dt;
+  velocityY -= (mode === 'ninja' ? 38 : 24)*dt;
+
+  if (jumpY <= 0) {
+   jumpY = 0;
+   jumpCount = 0;
+   velocityY = 0;
+  }
+ }
+
+ player.position.y = jumpY + (sliding ? 0 : Math.abs(Math.sin(distance*4))*.07);
+ player.scale.set(1,sliding ? .5 : 1,1);
+
+ if (sliding) {
+  slideTimer -= dt;
+  if (slideTimer <= 0) sliding = false;
+ }
+
+ player.rotation.z = 0;
+
+ if (invulnerable > 0) {
+  invulnerable -= dt;
+  player.visible = Math.floor(invulnerable*12)%2 === 0;
+ } else {
+  player.visible = true;
+ }
+
+ if (wolf) {
+  const gap = Math.max(.65,5-distance*.012-(maxLives-lives)*.55);
+  const wolfZ = distance-gap;
+
+  wolf.position.z += (wolfZ-wolf.position.z)*Math.min(1,3*dt);
+  wolf.position.x += (player.position.x-wolf.position.x)*Math.min(1,3*dt);
+  wolf.position.y = Math.abs(Math.sin(distance*4))*.08;
+ }
+
+ collectibles.forEach(c => {
+  if (!c.mesh.visible) return;
+
+  c.mesh.rotation.y += dt*2.5;
+
+  if (Math.abs(c.z-player.position.z)<.9 && c.lane===lane) {
+   c.mesh.visible = false;
+
+   if (c.type === 'coin') {
+    coinCount++;
+    score += 50;
+    sound('coin');
+   } else if (c.type === 'treasure') {
+    treasureCount++;
+    coinCount += 5;
+    score += 500;
+    tone(880,.2,'triangle',.12);
+    setTimeout(() => tone(1175,.22,'triangle',.1),90);
+   } else {
+    fruitCount++;
+    score += 150;
+    sound('fruit');
+   }
   }
  });
 
- if(mode==='ninja'){
-  enemies.forEach(e=>{
-   if(!e.mesh.visible)return;
-   if(Math.abs(e.z-player.position.z)<.8&&Math.abs(e.mesh.position.x-player.position.x)<.85&&invulnerable<=0){
-    e.mesh.visible=false;hitPlayer()
+ obstacles.forEach(o => {
+  if (!o.mesh.visible) return;
+
+  if (Math.abs(o.z-player.position.z)<.85 && o.lane===lane) {
+   const action = o.mesh.userData.action;
+
+   const safe = action === 'slide'
+    ? sliding
+    : (action === 'jump' && jumpY > (mode === 'ninja' ? .62 : .7));
+
+   if (!safe) {
+    o.mesh.visible = false;
+    hitPlayer();
+   } else if (Math.abs(o.z-player.position.z)<.42) {
+    o.mesh.visible = false;
+   }
+  }
+ });
+
+ if (mode === 'ninja') {
+  enemies.forEach(e => {
+   if (!e.mesh.visible) return;
+
+   if (
+    Math.abs(e.z-player.position.z)<.8 &&
+    Math.abs(e.mesh.position.x-player.position.x)<.85 &&
+    invulnerable<=0
+   ) {
+    e.mesh.visible = false;
+    hitPlayer();
    }
   });
-  shurikens.forEach(s=>{
-   if(!s.visible)return;
-   s.position.z-=45*dt;s.rotation.z+=18*dt;
-   if(Math.abs(s.position.z)>distance+45){s.visible=false;return}
-   enemies.forEach(e=>{
-    if(e.mesh.visible&&Math.abs(s.position.z-e.z)<1.2&&Math.abs(s.position.x-e.mesh.position.x)<1){
-     e.mesh.visible=false;s.visible=false;enemiesDefeated++;score+=250;tone(600,.12,'triangle')
-    }
-   })
-  });
- }else if(wolf&&distance-(wolf.position.z)<1.2&&invulnerable<=0){hitPlayer()}
 
- if(distance>=length){finish(true);return}
- if(lives<=0){finish(false);return}
- camera.position.set(player.position.x*.42,player.position.y+3.2,player.position.z+(mode==='classic'?-5.5:7));
- camera.lookAt(player.position.x*.65,player.position.y+1.15,player.position.z+(mode==='classic'?4:-4));
- if(performance.now()-lastHud>90){updateHUD();lastHud=performance.now()}
+  shurikens.forEach(s => {
+   if (!s.visible) return;
+
+   s.position.z -= 45*dt;
+   s.rotation.z += 18*dt;
+
+   if (Math.abs(s.position.z)>distance+45) {
+    s.visible = false;
+    return;
+   }
+
+   enemies.forEach(e => {
+    if (
+     e.mesh.visible &&
+     Math.abs(s.position.z-e.z)<1.2 &&
+     Math.abs(s.position.x-e.mesh.position.x)<1
+    ) {
+     e.mesh.visible = false;
+     s.visible = false;
+     enemiesDefeated++;
+     score += 250;
+     tone(600,.12,'triangle');
+    }
+   });
+  });
+ } else if (wolf && distance-wolf.position.z<1.2 && invulnerable<=0) {
+  hitPlayer();
+ }
+
+ if (distance >= length) {
+  finish(true);
+  return;
+ }
+
+ if (lives <= 0) {
+  finish(false);
+  return;
+ }
+
+ camera.position.set(
+  0,
+  player.position.y+3.2,
+  player.position.z+(mode === 'classic' ? -5.5 : 7)
+ );
+
+ camera.lookAt(
+  0,
+  player.position.y+1.15,
+  player.position.z+(mode === 'classic' ? 4 : -4)
+ );
+
+ if (performance.now()-lastHud>90) {
+  updateHUD();
+  lastHud = performance.now();
+ }
 }
-function hitPlayer(){
- if(invulnerable>0)return;
- lives--;invulnerable=1.1;
- speed=Math.max(mode==='classic'?10:12,speed-1);
+
+function hitPlayer() {
+ if (invulnerable > 0) return;
+
+ lives--;
+ invulnerable = 1.1;
+ speed = Math.max(mode === 'classic' ? 10 : 12,speed-1);
+
  sound('hit');
- if(wolf&&lives<=1)wolf.position.z=player.position.z-2
+
+ if (wolf && lives<=1) {
+  wolf.position.z = player.position.z-2;
+ }
 }
-function loop(){
+function loop() {
  requestAnimationFrame(loop);
- const dt=Math.min(clock.getDelta(),.05);
- update(dt);renderer.render(scene,camera)
+
+ const dt = Math.min(clock.getDelta(),.05);
+
+ update(dt);
+ renderer.render(scene,camera);
 }
-function chooseMode(next){
- mode=next;
- $('classic-choice').classList.toggle('selected',mode==='classic');
- $('ninja-choice').classList.toggle('selected',mode==='ninja');
- $('start-button').textContent=mode==='classic'?'START CLASSIC RUN ▶':'START NINJA RUN ▶';
- $('mode-description').textContent=mode==='classic'?
-  'Collect 6 fruits and coins, dodge logs and rocks, slide under fences, and reach the cozy mountain hut.':
-  'Double-jump over obstacles, slide under bamboo barriers, collect coins, and throw shurikens with F / X to defeat enemy ninjas.';
- $('mode-description').className='rounded-xl p-3 mb-5 bg-black/30 text-sm '+(mode==='classic'?'text-amber-100':'text-cyan-100');
- document.body.style.background=mode==='classic'?'#1a2f1a':'#0b132b';
+
+function chooseMode(next) {
+ mode = next;
+
+ $('classic-choice').classList.toggle('selected',mode === 'classic');
+ $('ninja-choice').classList.toggle('selected',mode === 'ninja');
+
+ $('start-button').textContent = mode === 'classic'
+  ? 'START CLASSIC RUN ▶'
+  : 'START NINJA RUN ▶';
+
+ $('mode-description').textContent = mode === 'classic'
+  ? 'Collect fruits and coins, dodge logs and rocks, slide under fences, and reach the cozy mountain hut.'
+  : 'Double-jump over obstacles, slide under bamboo barriers, collect coins, and throw shurikens with F / X to defeat enemy ninjas.';
+
+ $('mode-description').className =
+  'rounded-xl p-3 mb-5 bg-black/30 text-sm ' +
+  (mode === 'classic' ? 'text-amber-100' : 'text-cyan-100');
+
+ document.body.style.background = mode === 'classic' ? '#1a2f1a' : '#0b132b';
 }
-$('classic-choice').addEventListener('click',()=>chooseMode('classic'));
-$('ninja-choice').addEventListener('click',()=>chooseMode('ninja'));
+
+/* Mode selection */
+$('classic-choice').addEventListener('click',() => chooseMode('classic'));
+$('ninja-choice').addEventListener('click',() => chooseMode('ninja'));
+
+/* Character selection and purchase */
+$('character-choice').addEventListener('change',() => {
+ const requestedCharacter = $('character-choice').value;
+
+ if (!selectOrBuyCharacter(requestedCharacter)) return;
+
+ const emojis = {
+  panda:'🐼',
+  redpanda:'🦊',
+  golden:'🌟',
+  arctic:'❄️'
+ };
+
+ $('hud-avatar').textContent = mode === 'classic'
+  ? emojis[selectedCharacter]
+  : '🥷';
+
+ // Update the current character if the selection changes during gameplay.
+ if (player) {
+  const oldPosition = player.position.clone();
+  const oldRotation = player.rotation.clone();
+  const oldScale = player.scale.clone();
+  const oldVisible = player.visible;
+
+  scene.remove(player);
+
+  player = makePanda(mode === 'ninja');
+  player.position.copy(oldPosition);
+  player.rotation.copy(oldRotation);
+  player.scale.copy(oldScale);
+  player.visible = oldVisible;
+
+  scene.add(player);
+ }
+});
+
+/* Game start */
 $('start-button').addEventListener('click',startRun);
-$('resume').addEventListener('click',()=>{paused=false;$('pause-screen').classList.add('hidden');clock.getDelta()});
+
+/* Pause menu */
+$('resume').addEventListener('click',() => {
+ paused = false;
+ $('pause-screen').classList.add('hidden');
+ clock.getDelta();
+ startMusic();
+});
+
 $('restart').addEventListener('click',startRun);
 $('play-again').addEventListener('click',startRun);
-$('main-menu').addEventListener('click',()=>{
- playing=false;paused=false;
- $('pause-screen').classList.add('hidden');$('hud').classList.add('hidden');$('bottom-hud').classList.add('hidden');
- $('menu').classList.remove('hidden');updateBest()
+
+$('main-menu').addEventListener('click',() => {
+ playing = false;
+ paused = false;
+ stopMusic();
+
+ $('pause-screen').classList.add('hidden');
+ $('hud').classList.add('hidden');
+ $('bottom-hud').classList.add('hidden');
+ $('menu').classList.remove('hidden');
+
+ updateBest();
 });
-$('end-menu').addEventListener('click',()=>{
- $('end-screen').classList.add('hidden');$('menu').classList.remove('hidden');updateBest()
+
+/* End screen */
+$('end-menu').addEventListener('click',() => {
+ $('end-screen').classList.add('hidden');
+ $('menu').classList.remove('hidden');
+ updateBest();
 });
+
+/* Leaderboard and music */
 $('scores-button').addEventListener('click',updateLeaderboard);
-$('left').addEventListener('click',()=>moveLane(-1));
-$('right').addEventListener('click',()=>moveLane(1));
+$('clear-scores').addEventListener('click',clearLeaderboard);
+$('music-toggle').addEventListener('click',toggleMusic);
+$('hud-music').addEventListener('click',toggleMusic);
+
+/* Touch controls */
+$('left').addEventListener('click',() => moveLane(-1));
+$('right').addEventListener('click',() => moveLane(1));
 $('jump').addEventListener('click',jump);
 $('slide').addEventListener('click',slide);
 $('attack').addEventListener('click',attack);
-window.addEventListener('resize',()=>{
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- renderer.setSize(innerWidth,innerHeight)
+
+/* Responsive canvas */
+window.addEventListener('resize',() => {
+ camera.aspect = innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
 });
-updateBest();chooseMode('classic');loop();
+
+/* Initialize the game */
+updateBest();
+syncMusicButtons();
+refreshCharacterShop();
+chooseMode('classic');
+loop();
+
 })();
 </script>
 </body>
